@@ -116,7 +116,10 @@ export const DatabaseEditor = (props: EditorProps) => {
       resultNames.length === 1
         ? t('database.connectionTest.testedFollowing', { connection: resultNames[0] })
         : t('database.connectionTest.testedAll');
-    toast.info(t('database.connectionTest.title'), { description: message });
+    toast.info(t('database.connectionTest.title'), {
+      description: <span style={{ color: 'var(--body)' }}>{message}</span>,
+      style: { color: 'var(--body)' }
+    });
     setConnectionTestResult(prev => {
       const update = structuredClone(prev);
       return Object.assign(update, result);
@@ -150,7 +153,11 @@ export const DatabaseEditor = (props: EditorProps) => {
     },
     {
       onSuccess: udpateConnectionTestResult,
-      onError: error => toast.error(t('database.connectionTest.failed'), { description: error.message })
+      onError: error =>
+        toast.error(t('database.connectionTest.failed'), {
+          description: <span style={{ color: 'var(--body)' }}>{error.message}</span>,
+          style: { color: 'var(--body)' }
+        })
     }
   );
 
