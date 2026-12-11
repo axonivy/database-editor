@@ -14,7 +14,6 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-  useDialogHotkeys,
   useHotkeys,
   type DataTableFeatures,
   type MessageData
@@ -29,7 +28,7 @@ import { useMeta } from '../../../protocol/use-meta';
 import { configKeySanitize } from '@axonivy/ui-components';
 import { useKnownHotkeys } from '../../../util/hotkeys';
 
-const DIALOG_HOTKEY_IDS = ['addDatabaseConnectionDialog'];
+export const ADD_DIALOG_HOTKEY_IDS = ['addDatabaseConnectionDialog'];
 
 export const AddDatabaseConnectionDialog = ({
   table,
@@ -39,11 +38,15 @@ export const AddDatabaseConnectionDialog = ({
   children: ReactNode;
 }) => {
   const hotkeys = useKnownHotkeys();
-  const { open, onOpenChange } = useDialogHotkeys(DIALOG_HOTKEY_IDS);
-  useHotkeys(hotkeys.addDatabaseConnection.hotkey, () => onOpenChange(true), { scopes: ['global'], keyup: true, enabled: !open });
+  const { addDialogOpen, onAddDialogOpenChange } = useAppContext();
+  useHotkeys(hotkeys.addDatabaseConnection.hotkey, () => onAddDialogOpenChange(true), {
+    scopes: ['global'],
+    keyup: true,
+    enabled: !addDialogOpen
+  });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={addDialogOpen} onOpenChange={onAddDialogOpenChange}>
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -53,7 +56,7 @@ export const AddDatabaseConnectionDialog = ({
         </Tooltip>
       </TooltipProvider>
       <DialogContent>
-        <AddDatabaseConnectionContent table={table} closeDialog={() => onOpenChange(false)} />
+        <AddDatabaseConnectionContent table={table} closeDialog={() => onAddDialogOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );
@@ -112,7 +115,7 @@ const AddDatabaseConnectionContent = ({ table, closeDialog }: AddDatabaseConnect
         addDatabaseConnection(event);
       }
     },
-    { scopes: DIALOG_HOTKEY_IDS, enableOnFormTags: true }
+    { scopes: ADD_DIALOG_HOTKEY_IDS, enableOnFormTags: true }
   );
 
   return (

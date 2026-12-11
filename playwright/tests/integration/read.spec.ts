@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 import { DatabaseEditor } from '../pageobjects/DatabaseEditor';
 
 test('load data', async ({ page }) => {
@@ -36,4 +36,46 @@ test('load data', async ({ page }) => {
 
   await editor.detail.additionalProperties.trigger.click();
   await expect(editor.detail.additionalProperties.table.rows).toHaveCount(0);
+});
+
+test.describe('notifications', () => {
+  const setupWebSocket = async (page: Page) => {
+    let socket: WebSocketRoute | undefined;
+    await page.routeWebSocket(/ivy-database-lsp/, ws => {
+      ws.connectToServer();
+      socket = ws;
+    });
+    const editor = await DatabaseEditor.openEngine(page);
+    if (!socket) {
+      throw new Error('Failed to establish WebSocket connection');
+    }
+    return { editor, socket };
+  };
+
+  test('selectElement', async ({ page }) => {
+    const { editor, socket } = await setupWebSocket(page);
+    await editor.main.table.expectToHaveNoSelection();
+    await expect(editor.detail.header).toHaveText('Connection Properties');
+    socket.send(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        method: 'selectElement',
+        params: 'ivyTeamDatabase'
+      })
+    );
+    await expect(editor.detail.header).toHaveText('Connection Properties - ivyTeamDatabase');
+  });
+
+  test('openAdd', async ({ page }) => {
+    const { editor, socket } = await setupWebSocket(page);
+    const dialog = editor.main.control.add;
+    await expect(dialog.locator).toBeHidden();
+    socket.send(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        method: 'openAdd'
+      })
+    );
+    await expect(dialog.locator).toBeVisible();
+  });
 });

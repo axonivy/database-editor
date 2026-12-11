@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-invalid-void-type */
 import type {
   CreationError,
   DatabaseConfigurationData,
@@ -38,7 +39,7 @@ export type ImportWizardContext = {
 
 export type DatabaseEditorContext = DatabaseEditorDBContext | DatabaseEditorDataContext;
 
-export type EditorProps = { context: ImportWizardContext; directSave?: boolean };
+export type EditorProps = { context: ImportWizardContext; directSave?: boolean; onReady?: () => void };
 
 export interface Event<T> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -59,6 +60,12 @@ export interface NotificationTypes {
   action: DatabaseActionArgs;
 }
 
+export interface OnNotificationTypes {
+  dataChanged: void;
+  selectElement: string;
+  openAdd: void;
+}
+
 export interface Client {
   data(context: DatabaseEditorDataContext): Promise<DatabaseConfigurations>;
   save(args: DatabaseEditorSaveArgs): Promise<EditorFileContent>;
@@ -71,6 +78,8 @@ export interface Client {
   action(action: DatabaseActionArgs): void;
   validate(context: DatabaseEditorDataContext): Promise<ValidationResult[]>;
   onDataChanged: Event<void>;
+  onSelectElement: Event<string>;
+  onOpenAdd: Event<void>;
 }
 
 export interface FunctionRequestTypes {

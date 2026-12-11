@@ -13,6 +13,7 @@ import {
   Spinner,
   toast,
   useDefaultLayout,
+  useDialogHotkeys,
   useHistoryData,
   useHotkeys,
   type Unary
@@ -23,6 +24,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppProvider } from './AppContext';
 import { DatabaseDetail } from './components/editor/detail/DatabaseDetail';
+import { ADD_DIALOG_HOTKEY_IDS } from './components/editor/master/AddDatabaseConnectionDialog';
 import { DatabaseMasterContent } from './components/editor/master/DatabaseMasterContent';
 import { DatabaseMasterToolbar } from './components/editor/master/DatabaseMasterToolbar';
 import { useClient } from './protocol/ClientContextProvider';
@@ -32,6 +34,7 @@ import { genQueryKey } from './query/query-client';
 import { useKnownHotkeys } from './util/hotkeys';
 
 export const DatabaseEditor = (props: EditorProps) => {
+  const { open: addDialogOpen, onOpenChange: onAddDialogOpenChange } = useDialogHotkeys(ADD_DIALOG_HOTKEY_IDS);
   const [detail, setDetail] = useState(true);
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({ groupId: 'database-editor-resize', storage: localStorage });
   const { t } = useTranslation();
@@ -74,17 +77,26 @@ export const DatabaseEditor = (props: EditorProps) => {
 
   useEffect(() => {
     const dataDispose = client.onDataChanged(() => queryClient.invalidateQueries({ queryKey: queryKeys.data(context) }));
+    const selectElementDispose = client.onSelectElement(key => {
+      const index = data?.connections.findIndex(c => c.key === key) ?? -1;
+      setSelectedDatabase(index === -1 ? undefined : index);
+    });
+    const openAddDispose = client.onOpenAdd(() => onAddDialogOpenChange(true));
     return () => {
       dataDispose.dispose();
+      selectElementDispose.dispose();
+      openAddDispose.dispose();
     };
-  }, [client, context, queryClient, queryKeys]);
+  }, [client, context, queryClient, queryKeys, data?.connections, onAddDialogOpenChange]);
 
+  const { onReady } = props;
   useEffect(() => {
     if (data !== undefined && !initializedDataRef.current) {
       history.push(data);
       initializedDataRef.current = true;
+      onReady?.();
     }
-  }, [data, history]);
+  }, [data, history, onReady]);
 
   const setData = useMutation({
     mutationKey: queryKeys.saveData(context),
@@ -198,6 +210,8 @@ export const DatabaseEditor = (props: EditorProps) => {
         setData: setData.mutate,
         selectedDatabase,
         setSelectedDatabase,
+        addDialogOpen,
+        onAddDialogOpenChange,
         history,
         helpUrl: data.helpUrl,
         connectionTestResult,

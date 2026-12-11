@@ -119,4 +119,6 @@ export class DatabaseClientMock implements Client {
   }
 
   onDataChanged: Event<void> = new Emitter<void>().event;
+  onSelectElement: Event<string> = new Emitter<string>().event;
+  onOpenAdd: Event<void> = new Emitter<void>().event;
 }
