@@ -14,8 +14,8 @@ import {
   useTableKeyHandler
 } from '@axonivy/ui-components';
 import { IvyIcons } from '@axonivy/ui-icons';
-import { useTable } from '@tanstack/react-table';
-import { useEffect, useMemo, useRef } from 'react';
+import { useTable, type RowSelectionState } from '@tanstack/react-table';
+import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppContext } from '../../../AppContext';
 import { useMeta } from '../../../protocol/use-meta';
@@ -30,7 +30,7 @@ export const DatabaseMasterContent = ({ detail, setDetail }: { detail: boolean; 
   const { t } = useTranslation();
   const hotkeys = useKnownHotkeys();
   const readonly = useReadonly();
-  const { databaseConfigs, setSelectedDatabase, setData, connectionTestResult } = useAppContext();
+  const { databaseConfigs, selectedDatabase, setSelectedDatabase, setData, connectionTestResult } = useAppContext();
   const { context } = useAppContext();
   const iconMeta = useMeta('meta/icons/all', context);
 
@@ -81,23 +81,17 @@ export const DatabaseMasterContent = ({ detail, setDetail }: { detail: boolean; 
     ...tableOptions,
     data: databaseConfigs,
     columns,
-    columnResizeMode: 'onChange'
+    columnResizeMode: 'onChange',
+    onRowSelectionChange: updater => {
+      const current: RowSelectionState = selectedDatabase !== undefined ? { [selectedDatabase]: true } : {};
+      const selection = typeof updater === 'function' ? updater(current) : updater;
+      const selected = Object.keys(selection).find(key => selection[key]);
+      setSelectedDatabase(selected === undefined ? undefined : Number(selected));
+    },
+    state: {
+      rowSelection: selectedDatabase !== undefined ? { [selectedDatabase]: true } : {}
+    }
   });
-
-  useEffect(() => {
-    const subscription = table.atoms.rowSelection.subscribe(selectedRows => {
-      const selectedRowId = Object.keys(selectedRows).find(key => selectedRows[key]);
-      if (selectedRowId === undefined) {
-        setSelectedDatabase(undefined);
-        return;
-      }
-      const selectedDatabase = table.getRowModel().flatRows.find(row => row.id === selectedRowId)?.index;
-      if (selectedDatabase !== undefined) {
-        setSelectedDatabase(selectedDatabase);
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [setSelectedDatabase, table]);
 
   const { handleKeyDown } = useTableKeyHandler({ table, data: databaseConfigs });
 

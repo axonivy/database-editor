@@ -6,6 +6,7 @@ import type {
   ValidationResult
 } from '@axonivy/database-editor-protocol';
 import type { Unary } from '@axonivy/ui-components';
+import { QueryClientProvider } from '@tanstack/react-query';
 import type { RenderHookOptions } from '@testing-library/react';
 import { renderHook } from '@testing-library/react';
 import i18n from 'i18next';
@@ -14,7 +15,6 @@ import { initReactI18next } from 'react-i18next';
 import { AppProvider, type AppContext } from '../../AppContext';
 import { ClientContextProvider } from '../../protocol/ClientContextProvider';
 import { initQueryClient } from '../../query/query-client';
-import { QueryClientProvider } from '@tanstack/react-query';
 import enTrans from '../../translation/database-editor/en.json';
 
 type ContextHelperProps = {
@@ -53,6 +53,8 @@ const ContextHelper = (props: ContextHelperProps & { children: ReactNode }) => {
     validations: props.appContext?.validations ?? [],
     databaseConfigs: props.appContext?.databaseConfigs ?? [],
     setData: props.appContext?.setData ?? (() => {}),
+    addDialogOpen: false,
+    onAddDialogOpenChange: () => {},
     history: { push: () => {}, undo: () => {}, redo: () => {}, canUndo: false, canRedo: false },
     helpUrl: '',
     connectionTestResult: {},

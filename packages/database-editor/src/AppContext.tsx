@@ -15,6 +15,8 @@ export type AppContext = {
   projects: Array<string>;
   databaseConfigs: Array<DatabaseConfigurationData>;
   setData: UpdateConsumer<DatabaseConfigurations>;
+  addDialogOpen: boolean;
+  onAddDialogOpenChange: (open: boolean) => void;
   history: ReturnType<typeof useHistoryData<DatabaseConfigurations>>;
   validations: Array<ValidationResult>;
   helpUrl: string;
@@ -31,6 +33,8 @@ const AppContext = createContext<AppContext>({
   databaseConfigs: [],
   validations: [],
   setData: () => {},
+  addDialogOpen: false,
+  onAddDialogOpenChange: () => {},
   history: { push: () => {}, undo: () => {}, redo: () => {}, canUndo: false, canRedo: false },
   helpUrl: '',
   connectionTestResult: {},
