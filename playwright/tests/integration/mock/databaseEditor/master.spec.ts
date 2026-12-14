@@ -103,7 +103,7 @@ test.describe('add', () => {
     await expect(editor.detail.general.maxConnections).toHaveValue('5');
   });
 
-  test('keyboard', async () => {
+  test('keyboard', async ({ browserName }) => {
     const add = editor.main.control.add;
 
     await editor.page.keyboard.press('a');
@@ -114,7 +114,7 @@ test.describe('add', () => {
     await expect(add.locator).toBeVisible();
 
     await add.name.locator.fill('valid0');
-    await editor.page.keyboard.press('ControlOrMeta+Enter');
+    await editor.page.keyboard.press(browserName === 'webkit' ? 'Meta+Enter' : 'Control+Enter');
     await expect(add.locator).toBeVisible();
 
     await add.name.locator.fill('valid1');
@@ -125,9 +125,9 @@ test.describe('add', () => {
     await expect(editor.main.table.row(5).cell(0).locator).toHaveText('valid1');
 
     await add.trigger.click();
-    await editor.page.keyboard.down('ControlOrMeta');
+    await editor.page.keyboard.down(browserName === 'webkit' ? 'Meta' : 'Control');
     await add.create.click();
-    await editor.page.keyboard.up('ControlOrMeta');
+    await editor.page.keyboard.up(browserName === 'webkit' ? 'Meta' : 'Control');
     await expect(add.locator).toBeVisible();
 
     await editor.page.keyboard.press('Escape');
