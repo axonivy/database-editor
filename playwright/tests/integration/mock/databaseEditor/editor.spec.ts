@@ -41,9 +41,9 @@ test('undo / redo', async ({ page, browserName }) => {
   await expect(editor.main.table.rows).toHaveCount(3);
   await expect(editor.main.toolbar.redo).toBeDisabled();
 
-  await page.keyboard.press('ControlOrMeta+Z');
+  await page.keyboard.press(browserName === 'webkit' ? 'Meta+z' : 'Control+z');
   await expect(editor.main.table.rows).toHaveCount(4);
 
-  await page.keyboard.press(browserName === 'webkit' ? 'ControlOrMeta+Shift+Z' : 'ControlOrMeta+Y');
+  await page.keyboard.press(browserName === 'webkit' ? 'Meta+Shift+z' : 'Control+y');
   await expect(editor.main.table.rows).toHaveCount(3);
 });
