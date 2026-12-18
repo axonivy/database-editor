@@ -103,7 +103,11 @@ export const GeneralCollapsible = () => {
             <BasicSelect
               items={driverItems}
               value={selectedDriver.name}
-              onValueChange={driver => updateDatabaseConfig(database => (database.driver = driver))}
+              onValueChange={driver => {
+                if (driver) {
+                  updateDatabaseConfig(database => (database.driver = driver));
+                }
+              }}
             />
           </BasicField>
           <BasicField label={t('database.maxConnections')}>
