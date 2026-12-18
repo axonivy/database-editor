@@ -22,15 +22,15 @@ const pages: Array<ImportPage> = [
       </Flex>
     ),
     requiredData: true,
-    identifier: 'test-page',
-    title: 'TestPage'
+    identifier: 'test-page-2',
+    title: 'OtherPage'
   }
 ];
 
 describe('Timeline', () => {
   it('renders timeline', async () => {
     render(<Timeline pages={pages} active={0} setActive={() => {}} />);
-    const elements = await screen.findAllByText('TestPage');
+    const elements = await screen.findAllByText(/Page$/);
     expect(elements).toHaveLength(2);
   });
 });
