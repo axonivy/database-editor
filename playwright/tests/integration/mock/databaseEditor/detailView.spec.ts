@@ -92,7 +92,7 @@ test.describe('additional properties', () => {
 test('switch driver', async () => {
   await editor.main.table.row(0).locator.click();
   await expect(editor.detail.general.database.locator).toHaveText('MySQL');
-  await editor.detail.general.database.expectToHaveOptions('Hypersonic SQL Db', 'MariaDB', 'Microsoft SQL Server', 'MySQL');
+  await editor.detail.general.database.expectToHaveOptions('H2', 'MariaDB', 'Microsoft SQL Server', 'MySQL');
   await expect(editor.detail.general.driver.locator).toHaveText('MySQL');
   await editor.detail.general.driver.expectToHaveOptions('MySQL');
 
@@ -102,11 +102,11 @@ test('switch driver', async () => {
   await expect(editor.detail.properties.host).toBeVisible();
   await expect(editor.detail.properties.password).toBeVisible();
 
-  await editor.detail.general.database.select('Hypersonic SQL Db');
-  await expect(editor.detail.general.driver.locator).toHaveText('HSQL Db File');
-  await editor.detail.general.driver.expectToHaveOptions('HSQL Db File', 'HSQL Db Memory', 'HSQL Db Remote Server');
+  await editor.detail.general.database.select('H2');
+  await expect(editor.detail.general.driver.locator).toHaveText('H2 File');
+  await editor.detail.general.driver.expectToHaveOptions('H2 File', 'H2 Memory');
 
-  await editor.detail.general.driver.select('HSQL Db Memory');
+  await editor.detail.general.driver.select('H2 Memory');
   await expect(editor.detail.properties.userName).toBeVisible();
   await expect(editor.detail.properties.dbName).toBeVisible();
   await expect(editor.detail.properties.port).toBeHidden();

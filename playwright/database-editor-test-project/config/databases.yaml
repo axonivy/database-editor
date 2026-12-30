@@ -10,11 +10,13 @@ Databases:
       additionalPropertyName0: additionalPropertyValue0
       additionalPropertyName1: additionalPropertyValue1
   axonIvyDatabase:
-    Url: jdbc:hsqldb:mem:axonivy
-    Driver: org.hsqldb.jdbc.JDBCDriver
+    Url: jdbc:h2:mem:axonivy
+    Driver: org.h2.Driver
     UserName: admin
     Password: ${decrypt:k1GmwSEiJtUbRb2q6CZ9QQ==}
     MaxConnections: 42
+    Properties:
+      DB_CLOSE_DELAY: -1
   IvySystemDatabase:
     Url: jdbc:mysql://localhost
     Driver: com.mysql.cj.jdbc.Driver
