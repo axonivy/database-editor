@@ -140,7 +140,7 @@ export const databaseConnections: DatabaseConfigurations = {
     {
       key: 'database2',
       name: 'database2',
-      driver: 'HSQL Db Remote Server',
+      driver: 'Microsoft SQL Server',
       icon: '',
       maxConnections: 20,
       properties: {
@@ -204,19 +204,8 @@ export const jdbcDrivers: Array<JdbcDriverProperties> = [
     }
   },
   {
-    name: 'HSQL Db Remote Server',
-    databaseProduct: 'Hypersonic SQL Db',
-    properties: {
-      'ch.ivyteam.jdbc.UserName': 'string',
-      'ch.ivyteam.jdbc.DbName': 'string',
-      'ch.ivyteam.jdbc.Port': 'number',
-      'ch.ivyteam.jdbc.Host': 'string',
-      'ch.ivyteam.jdbc.Password': 'string'
-    }
-  },
-  {
-    name: 'HSQL Db File',
-    databaseProduct: 'Hypersonic SQL Db',
+    name: 'H2 File',
+    databaseProduct: 'H2',
     properties: {
       'ch.ivyteam.jdbc.FileName': 'string',
       'ch.ivyteam.jdbc.UserName': 'string',
@@ -224,8 +213,8 @@ export const jdbcDrivers: Array<JdbcDriverProperties> = [
     }
   },
   {
-    name: 'HSQL Db Memory',
-    databaseProduct: 'Hypersonic SQL Db',
+    name: 'H2 Memory',
+    databaseProduct: 'H2',
     properties: {
       'ch.ivyteam.jdbc.UserName': 'string',
       'ch.ivyteam.jdbc.DbName': 'string',

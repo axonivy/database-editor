@@ -24,10 +24,10 @@ test('load data', async ({ page }) => {
   await editor.detail.additionalProperties.table.row(1).expectToHaveValues('additionalPropertyName1', 'additionalPropertyValue1');
 
   await editor.main.table.row(1).locator.click();
-  await editor.main.table.row(1).expectToHaveTexts('axonIvyDatabase', '', 'HSQL Db Memory');
+  await editor.main.table.row(1).expectToHaveTexts('axonIvyDatabase', '', 'H2 Memory');
 
-  await expect(editor.detail.general.database.locator).toHaveText('Hypersonic SQL Db');
-  await expect(editor.detail.general.driver.locator).toHaveText('HSQL Db Memory');
+  await expect(editor.detail.general.database.locator).toHaveText('H2');
+  await expect(editor.detail.general.driver.locator).toHaveText('H2 Memory');
   await expect(editor.detail.general.maxConnections).toHaveValue('42');
 
   await expect(editor.detail.properties.userName).toHaveValue('admin');
@@ -35,7 +35,8 @@ test('load data', async ({ page }) => {
   await expect(editor.detail.properties.password).toHaveValue('admin');
 
   await editor.detail.additionalProperties.trigger.click();
-  await expect(editor.detail.additionalProperties.table.rows).toHaveCount(0);
+  await expect(editor.detail.additionalProperties.table.rows).toHaveCount(1);
+  await editor.detail.additionalProperties.table.row(0).expectToHaveValues('DB_CLOSE_DELAY', '-1');
 });
 
 test.describe('notifications', () => {
